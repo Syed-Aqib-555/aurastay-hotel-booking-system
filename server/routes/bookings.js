@@ -14,7 +14,7 @@ router.post('/',async(req,res)=>{
   const roomId = integer(input.roomId,'Room',1,Number.MAX_SAFE_INTEGER);const id = await nextId('bookings');let booking;
   await mongoose.connection.transaction(async session=>{
     // Write the inventory record first so concurrent reservations retry on conflict.
-    const room = await Room.findOneAndUpdate({ _id: roomId,isActive: true },{ $inc: { inventoryVersion: 1 } },{ new: true,session });
+    const room = await Room.findOneAndUpdate({ _id: roomId,isActive: true },{ $inc: { inventoryVersion: 1 } },{ returnDocument: 'after',session });
     ensure(room && await Hotel.exists({ _id: room?.hotelId,isActive: true }).session(session),'Selected room was not found.',404);
     ensure(fields.guests <= room.capacity,'Guest count is higher than this room capacity.');
     ensure(await availableUnits(room,fields.checkIn,fields.checkOut,session) > 0,'This room package is sold out for selected dates.',409);
@@ -24,7 +24,7 @@ router.post('/',async(req,res)=>{
 });
 router.patch('/:id/cancel',async(req,res)=>{
   const booking = await Booking.findById(req.params.id);ensure(booking,'Booking not found.',404);ownsBooking(req.user,booking);
-  const updated = await Booking.findOneAndUpdate({ _id: booking.id,status: { $nin: ['Completed','CheckedIn'] } },{ $set: { status: 'Cancelled' } },{ new: true });
+  const updated = await Booking.findOneAndUpdate({ _id: booking.id,status: { $nin: ['Completed','CheckedIn'] } },{ $set: { status: 'Cancelled' } },{ returnDocument: 'after' });
   ensure(updated,'Checked-in or completed bookings cannot be cancelled.');
   res.json({ message: 'Booking cancelled successfully.' });
 });

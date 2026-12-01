@@ -22,5 +22,5 @@ export const Booking = mongoose.model('Booking',booking);
 export const Payment = mongoose.model('Payment',payment);
 export const Review = mongoose.model('Review',review);
 const Counter = mongoose.model('Counter',new Schema({ _id: String,value: { type: Number,default: 0 } }));
-export async function nextId(name) { const doc = await Counter.findByIdAndUpdate(name, { $inc: { value: 1 } }, { upsert: true,new: true }); return doc.value; }
+export async function nextId(name) { const doc = await Counter.findByIdAndUpdate(name, { $inc: { value: 1 } }, { upsert: true,returnDocument: 'after' }); return doc.value; }
 export async function reserveIds(name,minimum) { await Counter.updateOne({ _id: name },{ $max: { value: minimum } },{ upsert: true }); }
