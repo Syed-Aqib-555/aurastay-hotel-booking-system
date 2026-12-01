@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import request from 'supertest';
-import { MongoMemoryReplSet } from 'mongodb-memory-server';
+import { MongoMemoryReplSet } from '../server/mongo-runtime.js';
 import { createApp } from '../server/app.js';
 import { seedDatabase } from '../server/seed.js';
 import { Hotel,Room,Booking,Payment,User } from '../server/models/index.js';

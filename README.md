@@ -11,7 +11,9 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. The API runs at http://127.0.0.1:5000.
+Open http://127.0.0.1:5173. The API runs at http://127.0.0.1:5000. Keep the terminal open while using the app; press Ctrl+C there to stop it.
+
+If AuraStay is already running, `npm run dev` prints its existing URL and exits normally. It does not launch another database or server. If a different application occupies either port, startup stops with a clear message before opening the database. A startup lock also protects simultaneous launches from two terminals.
 
 No separate MongoDB installation is needed for local development. The first launch downloads an official MongoDB executable through `mongodb-memory-server`; this can take several minutes on a slow connection. It starts a real single-node MongoDB replica set on loopback port 27028 using WiredTiger, with persistent files in `data/mongodb`. Both runtime files and private data are ignored by Git. Do not run two local AuraStay servers against that directory at once.
 
