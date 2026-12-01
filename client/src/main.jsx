@@ -1,0 +1,16 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter,Routes,Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import Rooms from './pages/Rooms';
+import Auth from './pages/Auth';
+import Bookings from './pages/Bookings';
+import Account from './pages/Account';
+import Admin from './pages/Admin';
+import Logout from './pages/Logout';
+import './styles/app.css';
+import './styles/layout.css';
+import './styles/navigation.css';
+createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><AuthProvider><Routes><Route element={<Layout/>}><Route path="/" element={<Home/>}/><Route path="/rooms" element={<Rooms/>}/><Route path="/login" element={<Auth key="guest"/>}/><Route path="/admin-login" element={<Auth key="admin" mode="admin"/>}/><Route path="/register" element={<Auth key="register" mode="register"/>}/><Route path="/bookings" element={<Bookings/>}/><Route path="/account" element={<Account/>}/><Route path="/admin" element={<Admin/>}/><Route path="/logout" element={<Logout/>}/><Route path="*" element={<div className="empty-state wide not-found-panel"><h1>Not found</h1><p>Sorry, there's nothing at this address.</p><a className="btn btn-brand" href="/">Return to overview</a></div>}/></Route></Routes></AuthProvider></BrowserRouter></StrictMode>);
