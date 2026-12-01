@@ -8,8 +8,9 @@ export const publicUser = user => user ? { id: user.id,fullName: user.fullName,e
 export function sameOrigin(req,_res,next) {
   if (!['GET','HEAD','OPTIONS'].includes(req.method)) {
     const origin = req.get('origin');
-    if (origin) { const url = new URL(origin); ensure(url.host === req.get('host'),'Request origin is not allowed.',403); }
+    if (origin) { const url = new URL(origin); const devOrigin = process.env.NODE_ENV !== 'production' && url.origin === 'http://127.0.0.1:5173'; ensure(url.host === req.get('host') || devOrigin,'Request origin is not allowed.',403); }
     ensure(req.is('application/json'),'JSON request required.',415);
   }
   next();
 }
+
