@@ -9,7 +9,7 @@ export async function seedDatabase() {
   for (const [name,Model] of [['hotels',Hotel],['rooms',Room],['reviews',Review]]) {
     for (const item of data[name]) {
       const { id,updatedAt,createdAt,...fields } = item;
-      await Model.updateOne({ _id: id },{ $setOnInsert: { ...fields,createdAt: new Date(createdAt.replace(' ','T')+'Z') } },{ upsert: true });
+      await Model.updateOne({ _id: id },{ $setOnInsert: { ...fields,createdAt: new Date(createdAt.replace(' ','T')+'Z') } },{ upsert: true,timestamps: false });
     }
     await reserveIds(name,Math.max(...data[name].map(x=>x.id)));
   }
