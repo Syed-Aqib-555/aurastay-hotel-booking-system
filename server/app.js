@@ -16,7 +16,8 @@ export function createApp(mongoUrl) {
   if (production) app.set('trust proxy',1);
   app.use(express.json({ limit: '32kb' }));
   app.use('/api',sameOrigin);
-  app.use(session({ name: 'aurastay.sid',secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),resave: false,saveUninitialized: false,store: MongoStore.create({ mongoUrl,collectionName: 'sessions' }),cookie: { httpOnly: true,sameSite: 'lax',secure: production,maxAge: 86400000 } }));
+  const sessionStore = MongoStore.create({ mongoUrl,collectionName: 'sessions' });app.locals.sessionStore = sessionStore;
+  app.use(session({ name: 'aurastay.sid',secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),resave: false,saveUninitialized: false,store: sessionStore,cookie: { httpOnly: true,sameSite: 'lax',secure: production,maxAge: 86400000 } }));
   app.use('/api',currentUser);
   app.get('/api/health',(_req,res)=>res.json({ status: 'ok',database: 'MongoDB',payments: 'demo' }));
   app.use('/api/auth',authRoutes);app.use('/api',catalogueRoutes);app.use('/api/bookings',bookingRoutes);app.use('/api/admin',adminRoutes);
