@@ -1,0 +1,7 @@
+import { useState } from 'react';
+export function Message({ message,kind = 'success' }) { return message ? <div role="status" className={`alert-${kind}`}>{message}</div> : null; }
+export function Loading({ error }) { return error ? <Message message={error} kind="danger"/> : <p role="status">Loading…</p>; }
+export function Metrics({ items,className = '' }) { return <section className={`metric-strip ${className}`}>{items.map(([value,label])=><div key={label}><strong>{value}</strong><span>{label}</span></div>)}</section>; }
+export function Chips({ items }) { return <div className="chip-row">{items.map((item,i)=><span className="chip" key={i}>{item}</span>)}</div>; }
+export function Field({ label,value,onChange,as = 'input',className = '',...props }) { const Component = as;return <label className={className}>{label}<Component className={as === 'select' ? 'form-select' : 'form-control'} value={value ?? ''} onChange={e=>onChange(e.target.value)} {...props}/></label>; }
+export function useAction() { const [message,setMessage] = useState('');const [kind,setKind] = useState('success');const [busy,setBusy] = useState(false);async function run(work) { setBusy(true);setMessage('');try { const result = await work();if(result?.message)setMessage(result.message);setKind('success');return result; } catch(error) { setMessage(error.message);setKind('danger');return null; } finally { setBusy(false); } }return { run,busy,message,kind,setMessage }; }
