@@ -24,7 +24,7 @@ before(async()=>{
 });
 after(async()=>{ await app?.locals.sessionStore?.close();await mongoose.disconnect();await mongo?.stop(); });
 test('original hotel catalogue, price ordering, exact city and advanced filters',async()=>{
-  const hotels=await request(app).get('/api/hotels').expect(200);assert.equal(hotels.body.length,4);assert.equal(hotels.body[0].name,'Hunza Vista Resort');
+  const hotels=await request(app).get('/api/hotels').expect(200);assert.equal(hotels.body.length,4);assert.equal(hotels.body[0].name,'Hunza Vista Resort');assert.deepEqual((await request(app).get('/api/reviews')).body.map(r=>r.id),[1,3,2]);
   const rooms=await request(app).get('/api/rooms').expect(200);assert.equal(rooms.body.length,12);assert.equal(rooms.body[0].finalPrice,14200);assert.equal(rooms.body[0].hotel.name,'Hunza Vista Resort');
   const exact=await request(app).get('/api/rooms?city=%20LAHORE%20').expect(200);assert.equal(exact.body.length,3);assert.ok(exact.body.every(r=>r.hotel.city === 'Lahore'));
   assert.equal((await request(app).get('/api/rooms?city=Lah').expect(200)).body.length,0);
@@ -40,6 +40,7 @@ test('server enforces sessions, roles, duplicate email and password confidential
   const me=await guest.get('/api/auth/me').expect(200);assert.equal(typeof me.body.user.id,'number');assert.equal(me.body.user.passwordHash,undefined);
   const stored=await User.findOne({ email:'qa@example.test' }).select('+passwordHash');assert.ok(stored.passwordHash.startsWith('$2'));assert.notEqual(stored.passwordHash,'qa-pass-123');
   await guest.post('/api/reviews').set('Origin','https://untrusted.example').send({}).expect(403);
+  await request(app).post('/api/auth/logout').set('Origin','http://127.0.0.1:5173').send({}).expect(200);
 });
 test('single room booking computes totals on server and enforces ownership',async()=>{
   const result=await guest.post('/api/bookings').send({ ...reservation(1),totalAmount:1 }).expect(201);const b=result.body.booking;
