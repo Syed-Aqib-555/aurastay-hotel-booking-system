@@ -30,7 +30,7 @@ router.get('/rooms',async(req,res)=>{
   res.json(result.sort((a,b)=>a.finalPrice-b.finalPrice));
 });
 router.get('/reviews',async(req,res)=>{
-  const rows = await Review.find({ isApproved: true }).sort({ createdAt: -1,_id: 1 }).limit(Math.min(50,Number(req.query.count) || 6));
+  const rows = await Review.find({ isApproved: true }).sort({ createdAt: -1,_id: -1 }).limit(Math.min(50,Number(req.query.count) || 6));
   res.json(await Promise.all(rows.map(async r=>({ ...r.toJSON(),hotel: serializeHotel(await Hotel.findById(r.hotelId)) }))));
 });
 router.post('/reviews',authenticated,async(req,res)=>{
