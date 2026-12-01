@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 const { Schema } = mongoose;
-const options = { timestamps: true, toJSON: { virtuals: true, transform(_doc, ret) { delete ret.__v; delete ret._id; return ret; } } };
+const options = { id: false, timestamps: true, toJSON: { virtuals: true, transform(_doc, ret) { delete ret.__v; delete ret._id; return ret; } } };
 const text = (max, required = true) => ({ type: String, trim: true, maxlength: max, required });
 const base = { _id: { type: Number }, isActive: { type: Boolean, default: true } };
 export const roomTypes = ['Standard', 'Deluxe', 'Suite', 'Family', 'Penthouse'];
@@ -14,6 +14,7 @@ const booking = new Schema({ _id: Number, userId: { type: Number,ref: 'User',req
 booking.index({ roomId: 1,checkIn: 1,checkOut: 1,status: 1 }); booking.index({ userId: 1,createdAt: -1 });
 const payment = new Schema({ _id: Number, bookingId: { type: Number,ref: 'Booking',required: true,unique: true }, payerName: text(80), amount: { type: Number,required: true,min: 0 }, method: { type: String,enum: paymentMethods,required: true }, status: { type: String,enum: ['Paid'],default: 'Paid' }, transactionReference: { ...text(60),unique: true }, paidAt: { type: Date,default: Date.now } }, options);
 const review = new Schema({ _id: Number,hotelId: { type: Number,ref: 'Hotel',required: true },userId: { type: Number,ref: 'User',default: null },reviewerName: text(80),rating: { type: Number,min: 1,max: 5,required: true },comment: text(600),isApproved: { type: Boolean,default: true } },options);
+for (const schema of [user,hotel,room,booking,payment,review]) schema.virtual('id').get(function() { return this._id; });
 export const User = mongoose.model('User',user);
 export const Hotel = mongoose.model('Hotel',hotel);
 export const Room = mongoose.model('Room',room);
