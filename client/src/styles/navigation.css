@@ -61,44 +61,6 @@
 
 }
 
-.top-nav-wrap .nav-link {
-    position: relative;
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #d8e0e7;
-    border-radius: 999px;
-    padding: 0.58rem 0.75rem;
-    text-decoration: none;
-    font-size: 2.3rem;
-    font-weight: 850;
-    letter-spacing: 0.01em;
-    border: 1px solid transparent;
-    transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-    .top-nav-wrap .nav-link:hover {
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.1);
-        border-color: rgba(255, 255, 255, 0.15);
-        transform: translateY(-1px);
-    }
-
-    .top-nav-wrap .nav-link.active {
-        color: #080d12;
-        background: linear-gradient(135deg, #d4af37, #f4d06f);
-        transform: translateY(-1px);
-        box-shadow: 0 8px 22px rgba(212, 175, 55, 0.2);
-    }
-
-    .top-nav-wrap .nav-link span {
-        position: relative;
-        z-index: 1;
-    }
-
 .top-nav-wrap .nav-actions {
     display: flex;
     justify-content: flex-end;
@@ -160,10 +122,6 @@
         padding: 0.35rem;
     }
 
-    .top-nav-wrap .nav-link {
-        flex: 1 1 150px;
-    }
-
     .top-nav-wrap .navbar-toggler:checked ~ .nav-menu,
     .top-nav-wrap .navbar-toggler:checked ~ .nav-actions {
         display: flex;
@@ -173,12 +131,6 @@
 @media (max-width: 560px) {
     .top-nav-wrap {
         width: min(100% - 1rem, 1440px);
-    }
-
-    .top-nav-wrap .nav-link,
-    .top-nav-wrap .nav-actions .btn {
-        width: 100%;
-        justify-content: center;
     }
 
     .top-nav-wrap .nav-actions {
