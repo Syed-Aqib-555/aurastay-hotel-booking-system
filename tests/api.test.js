@@ -1,6 +1,7 @@
 import test,{ before,after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
@@ -41,6 +42,11 @@ test('server enforces sessions, roles, duplicate email and password confidential
   const stored=await User.findOne({ email:'qa@example.test' }).select('+passwordHash');assert.ok(stored.passwordHash.startsWith('$2'));assert.notEqual(stored.passwordHash,'qa-pass-123');
   await guest.post('/api/reviews').set('Origin','https://untrusted.example').send({}).expect(403);
   await request(app).post('/api/auth/logout').set('Origin','http://127.0.0.1:5173').send({}).expect(200);
+});
+test('imported legacy credentials still work and are upgraded to bcrypt',async()=>{
+  await User.create({ _id:7755,fullName:'Legacy QA',email:'legacy@example.test',phone:'03001234567',passwordHash:createHash('sha256').update('legacy-pass-123').digest('hex').toUpperCase(),role:'Guest' });
+  const legacy=request.agent(app);await legacy.post('/api/auth/login').send({ email:'legacy@example.test',password:'legacy-pass-123',role:'Guest' }).expect(200);
+  assert.ok((await User.findById(7755).select('+passwordHash')).passwordHash.startsWith('$2'));
 });
 test('single room booking computes totals on server and enforces ownership',async()=>{
   const result=await guest.post('/api/bookings').send({ ...reservation(1),totalAmount:1 }).expect(201);const b=result.body.booking;
